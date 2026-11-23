@@ -3,6 +3,7 @@ package fr.uge.review;
 
 import fr.uge.analysis.AnalysisRunner;
 import fr.uge.analysis.RepoCloner;
+import fr.uge.analysis.analyzers.parser.DiagnosticParser;
 import fr.uge.git.GitProviderFactory;
 import fr.uge.git.model.GitWebhookDto;
 import fr.uge.llm.LlmService;
@@ -62,7 +63,7 @@ public class ReviewWorker {
     var dir = cloner.clone(git.cloneSpec(event), fileName);
     try {
       var results = analysisRunner.run(dir);
-      results.forEach(IO::println);
+
     } finally {
       cloner.delete(dir);
     }
