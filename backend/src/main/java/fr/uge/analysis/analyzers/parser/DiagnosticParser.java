@@ -24,18 +24,17 @@ public class DiagnosticParser {
         Objects.requireNonNull(report);
         var diagnostics = new ArrayList<Diagnostic>();
         var sarifReport = mapper.readValue(report, SarifsReport.class);
-        if(sarifReport == null){
+        if(sarifReport == null || sarifReport.runs().isEmpty()){
             return  List.of();
         }
-        for(var run : sarifReport.runs()){
-            for(var elem : run.results()){
-                var message = elem.message().get("text");
-                for(var location : elem.locations()){
-                    var line = location.get("physicalLocation").get("region").get("startLine");
-                    var fileName = location.get("physicalLocation").get("artifactLocation").get("uri");
-                    var diagnostic = new Diagnostic(fileName, Integer.parseInt(line), Severity.WARNING,message);
-                    diagnostics.add(diagnostic);
-                }
+        var run = sarifReport.runs().getFirst();
+        for(var elem : run.results()){
+            var message = elem.message().get("text");
+            for(var location : elem.locations()){
+                var line = location.get("physicalLocation").get("region").get("startLine");
+                var fileName = location.get("physicalLocation").get("artifactLocation").get("uri");
+                var diagnostic = new Diagnostic(fileName, Integer.parseInt(line), Severity.WARNING,message);
+                diagnostics.add(diagnostic);
             }
 
         }
