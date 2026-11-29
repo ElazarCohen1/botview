@@ -4,19 +4,15 @@
     import AnalysisDots from "../review/AnalysisDots.svelte";
     import ReviewStatusBadge from "../review/ReviewStatusBadge.svelte";
 
-    let {
-        pr,
-        reviews = []
-    }: {
-        pr: PullRequest;
-        reviews?: Review[];
-    } = $props();
+    let {pr, reviews, repoId}: { pr: PullRequest; reviews: Review[]; repoId: number } = $props();
 
 
 </script>
 <div class="card p-3 mb-3 shadow-sm">
-    <h5 class="card-title text-primary">
-        #{pr.number} - {pr.name}
+    <h5 class="card-title">
+        <a class="text-decoration-none" href="#/pull-requests/{pr.pullId}?repo={repoId}">
+            #{pr.number} - {pr.name}
+        </a>
     </h5>
     <p class="card-text mb-2">
         Statut : <span class="badge bg-success">{pr.action}</span>

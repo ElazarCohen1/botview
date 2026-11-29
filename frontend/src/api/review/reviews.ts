@@ -3,19 +3,20 @@ import {GitProviderEnum} from "../../types/Git";
 import {mockReviews} from "./mockReviews";
 import {mockReviewFiles} from "./mockReviewFiles";
 
-// Passe à false quand les endpoints /api/reviews existent côté backend
 const USE_MOCK = true;
 
 export async function getReviews(
     provider: GitProviderEnum = GitProviderEnum.GITHUB
 ): Promise<Review[]> {
-    if (USE_MOCK) return mockReviews();
-
     const res = await fetch(`/api/reviews?provider=${encodeURIComponent(provider)}`);
     if (!res.ok) {
         throw new Error(`Impossible de récupérer les reviews : HTTP ${res.status}`);
     }
-    return await res.json() as Review[];
+
+    const re = await res.json() as Review[];
+    console.warn(re);
+    return re;
+
 }
 
 export async function getReview(id: number): Promise<Review> {
