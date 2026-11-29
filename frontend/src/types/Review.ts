@@ -21,19 +21,28 @@ export interface Review {
 }
 
 
-export type FileStatus = "ADDED" | "MODIFIED" | "DELETED" | "RENAMED";
+export type ChangeStatus = "ADDED" | "MODIFIED" | "DELETED" | "RENAMED";
 
+// COMMENTS_ON
 export interface LineComment {
     id: number;
-    line: number;
-    side: "OLD" | "NEW";
-    comment: string;
+    message: string;
+    humanFlag: boolean;
+}
+
+// MODIFIED_LINE
+export interface ReviewLine {
+    id: number;
+    lineNumber: number;
+    status: ChangeStatus;
+    oldValue?: string | null;
+    newValue?: string | null;
+    comments: LineComment[];
 }
 
 export interface ReviewFile {
     id: number;
     path: string;
-    status: FileStatus;
-    patch: string | null;
-    comments: LineComment[];
+    status: ChangeStatus;
+    lines: ReviewLine[];
 }

@@ -7,10 +7,7 @@ import fr.uge.database.ModifiedLineQueries;
 import fr.uge.database.ReviewQueries;
 import fr.uge.git.GitProviderType;
 import fr.uge.llm.model.LlmIssue;
-import fr.uge.review.model.ParsedFile;
-import fr.uge.review.model.ParsedLine;
-import fr.uge.review.model.Review;
-import fr.uge.review.model.ReviewStatus;
+import fr.uge.review.model.*;
 import jakarta.inject.Singleton;
 
 import java.sql.SQLException;
@@ -130,5 +127,13 @@ public class ReviewService {
   public List<Review> getReviewsForProvider(GitProviderType provider){
       Objects.requireNonNull(provider);
       return reviewQueries.getReviewsForProvider(provider);
+  }
+
+  public Review getReview(int id){
+      return reviewQueries.getReview(id);
+  }
+
+  public List<ReviewFile> getReviewFiles(int id){
+    return reviewQueries.getReviewFiles(id);
   }
 }

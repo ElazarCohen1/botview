@@ -2,6 +2,7 @@ package fr.uge.controller;
 
 import fr.uge.git.GitProviderType;
 import fr.uge.review.model.Review;
+import fr.uge.review.model.ReviewFile;
 import fr.uge.review.service.ReviewService;
 import io.micronaut.http.annotation.Controller;
 import io.micronaut.http.annotation.Get;
@@ -23,5 +24,15 @@ public class ReviewController {
   public List<Review> getReviewsForProvider(@QueryValue GitProviderType provider) {
     Objects.requireNonNull(provider);
     return service.getReviewsForProvider(provider);
+  }
+
+  @Get("/{reviewId}")
+  public Review getReview(int reviewId){
+    return service.getReview(reviewId);
+  }
+
+  @Get("/{reviewId}/files")
+  public List<ReviewFile> getReviewFiles(int reviewId) {
+    return service.getReviewFiles(reviewId);
   }
 }

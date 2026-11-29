@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type {FileStatus, ReviewFile} from "../../types/Review";
+    import type {ChangeStatus, ReviewFile} from "../../types/Review";
 
     let {files, selectedId, onSelect}: {
         files: ReviewFile[];
@@ -7,7 +7,7 @@
         onSelect: (id: number) => void;
     } = $props();
 
-    const LETTERS: Record<FileStatus, { letter: string; color: string }> = {
+    const LETTERS: Record<ChangeStatus, { letter: string; color: string }> = {
         ADDED: {letter: "A", color: "success"},
         MODIFIED: {letter: "M", color: "warning"},
         DELETED: {letter: "D", color: "danger"},
@@ -16,6 +16,8 @@
 
     const fileName = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
     const folder = (path: string): string => path.slice(0, Math.max(path.lastIndexOf("/"), 0));
+    const countComments = (file: ReviewFile): number =>
+        file.lines.reduce((total, line) => total + line.comments.length, 0);
 </script>
 
 <div class="list-group">
@@ -32,9 +34,7 @@
                 <span class="d-block text-truncate">{fileName(file.path)}</span>
                 <span class="d-block small opacity-75 text-truncate">{folder(file.path)}</span>
             </span>
-            {#if file.comments.length > 0}
-                <span class="badge text-bg-danger" title="Problèmes">{file.comments.length}</span>
-            {/if}
+            <span class="badge text-bg-danger" title="Problèmes">{countComments(file)}</span>
         </button>
     {/each}
 </div>
