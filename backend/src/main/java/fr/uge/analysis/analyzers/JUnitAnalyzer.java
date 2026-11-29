@@ -39,7 +39,7 @@ public class JUnitAnalyzer implements Analyzer {
       return failed("JUnit tests timed out");
     }
     if (result.exitCode() != 0) {
-      return failed(result.stderr());
+      return failed(result.stdout() + "\n" + result.stderr());
     }
     return new AnalysisResult(
             "JUnit",

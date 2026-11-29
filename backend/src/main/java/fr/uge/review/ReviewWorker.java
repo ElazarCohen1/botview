@@ -63,7 +63,11 @@ public class ReviewWorker {
     var dir = cloner.clone(git.cloneSpec(event), fileName);
     try {
       var results = analysisRunner.run(dir);
-
+    for(var result: results){
+      IO.println(result.tool() + " " + result.status());
+      IO.println(result.errorMessage());
+      result.diagnostics().forEach(IO::println);
+    }
     } finally {
       cloner.delete(dir);
     }

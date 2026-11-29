@@ -1,4 +1,4 @@
-package fr.uge.analysis.model;
+package fr.uge.analysis.analyzers.parser.model;
 
 import io.micronaut.serde.annotation.Serdeable;
 

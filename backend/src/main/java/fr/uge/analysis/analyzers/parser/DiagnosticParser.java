@@ -1,5 +1,7 @@
 package fr.uge.analysis.analyzers.parser;
 
+import fr.uge.analysis.analyzers.parser.model.SarifLocations;
+import fr.uge.analysis.analyzers.parser.model.SarifsReport;
 import fr.uge.analysis.model.*;
 import io.micronaut.serde.ObjectMapper;
 import jakarta.inject.Singleton;
@@ -20,6 +22,21 @@ public class DiagnosticParser {
         this.mapper = mapper;
         super();
     }
+
+
+    private Diagnostic getDiagnostic(SarifLocations location, String message){
+        var physicalLocation = location.physicalLocation();
+        Diagnostic diagnostic = null;
+        if(physicalLocation != null){
+            var line = physicalLocation.get("region").get("startLine");
+            var fileName = physicalLocation.get("artifactLocation").get("uri");
+            diagnostic = new Diagnostic(fileName, Integer.parseInt(line), Severity.WARNING,message);
+        }else if(location.logicalLocations() != null && !location.logicalLocations().isEmpty()){
+            var name = location.logicalLocations().getFirst().get("fullyQualifiedName");
+            diagnostic = new Diagnostic("", -1, Severity.WARNING, name+" :  "+ message);
+        }
+        return diagnostic;
+    }
     public List<Diagnostic> parseSarif(String report) throws IOException {
         Objects.requireNonNull(report);
         var diagnostics = new ArrayList<Diagnostic>();
@@ -29,17 +46,16 @@ public class DiagnosticParser {
         }
         var run = sarifReport.runs().getFirst();
         for(var elem : run.results()){
-            var message = elem.message().get("text");
+            var message = elem.message().text();
             for(var location : elem.locations()){
-                var line = location.get("physicalLocation").get("region").get("startLine");
-                var fileName = location.get("physicalLocation").get("artifactLocation").get("uri");
-                var diagnostic = new Diagnostic(fileName, Integer.parseInt(line), Severity.WARNING,message);
+            var diagnostic = getDiagnostic(location, message);
+            if(diagnostic != null){
                 diagnostics.add(diagnostic);
+            }
             }
 
         }
         return diagnostics;
     }
-
 }
 

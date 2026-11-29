@@ -21,6 +21,7 @@ public class SandboxRunner {
   private static final String BWRAP = "/usr/bin/bwrap";
   private static final String SANDBOX_JAVA_HOME = "/opt/java";
   private static final String SANDBOX_TOOLS = "/opt/tools";
+  private static  final  String SANDBOX_REPORTS = "/spotbugsReport";
 
   public CommandResult run(Path project, List<String> command)
       throws IOException, InterruptedException {
@@ -116,6 +117,7 @@ public class SandboxRunner {
 
     configureJdk(args);
     configureTools(args);
+    configureReports(args);
     configureMavenCache(args);
     configureVirtualFilesystems(args);
     configureWorkspace(args, project);
@@ -137,6 +139,13 @@ public class SandboxRunner {
     args.add("--ro-bind");
     args.add(javaHome.toString());
     args.add(SANDBOX_JAVA_HOME);
+  }
+
+  private void configureReports(List<String> args) throws  IOException{
+    var report = Path.of("../data/spotbugsReport").toRealPath();
+    args.add("--bind");
+    args.add(report.toString());
+    args.add(SANDBOX_REPORTS);
   }
 
   private void configureTools(List<String> args) throws IOException{
