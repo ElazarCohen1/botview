@@ -21,8 +21,8 @@ public class SandboxRunner {
   private static final String BWRAP = "/usr/bin/bwrap";
   private static final String SANDBOX_JAVA_HOME = "/opt/java";
   private static final String SANDBOX_TOOLS = "/opt/tools";
-  private static  final  String SANDBOX_REPORTS = "/spotbugsReport";
-
+  private static  final  String SANDBOX_SPOTBUGS = "/spotbugsReport";
+  private  static  final String SANDBOX_JACOCO = "/workspace/target/site/jacoco";
   public CommandResult run(Path project, List<String> command)
       throws IOException, InterruptedException {
     return run(project, command, DEFAULT_TIMEOUT);
@@ -117,10 +117,10 @@ public class SandboxRunner {
 
     configureJdk(args);
     configureTools(args);
-    configureReports(args);
     configureMavenCache(args);
     configureVirtualFilesystems(args);
     configureWorkspace(args, project);
+    configureReports(args);
   }
 
   private void configureJdk(List<String> args) throws IOException {
@@ -142,10 +142,14 @@ public class SandboxRunner {
   }
 
   private void configureReports(List<String> args) throws  IOException{
-    var report = Path.of("../data/spotbugsReport").toRealPath();
+    var reportSpotBugs = Path.of("../data/spotbugsReport").toRealPath();
+    var jacocoReport = Path.of("../data/jacocoReport").toRealPath();
     args.add("--bind");
-    args.add(report.toString());
-    args.add(SANDBOX_REPORTS);
+    args.add(jacocoReport.toString());
+    args.add(SANDBOX_JACOCO);
+    args.add("--bind");
+    args.add(reportSpotBugs.toString());
+    args.add(SANDBOX_SPOTBUGS);
   }
 
   private void configureTools(List<String> args) throws IOException{

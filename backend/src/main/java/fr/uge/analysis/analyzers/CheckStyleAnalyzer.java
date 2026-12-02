@@ -1,10 +1,9 @@
 package fr.uge.analysis.analyzers;
 
 import fr.uge.analysis.Analyzer;
-import fr.uge.analysis.analyzers.parser.DiagnosticParser;
+import fr.uge.analysis.analyzers.parser.SarifParser;
 import fr.uge.analysis.model.AnalysisResult;
 import fr.uge.analysis.model.AnalysisStatus;
-import fr.uge.analysis.model.Diagnostic;
 import fr.uge.sandbox.SandboxRunner;
 import fr.uge.sandbox.model.CommandResult;
 import jakarta.inject.Singleton;
@@ -18,8 +17,8 @@ import java.util.Objects;
 public class CheckStyleAnalyzer implements Analyzer {
 
     private final SandboxRunner sandboxRunner;
-    private final DiagnosticParser parse;
-    public CheckStyleAnalyzer(SandboxRunner sandbox, DiagnosticParser parse){
+    private final SarifParser parse;
+    public CheckStyleAnalyzer(SandboxRunner sandbox, SarifParser parse){
         Objects.requireNonNull(sandbox);
         this.sandboxRunner = sandbox;
         this.parse = parse;

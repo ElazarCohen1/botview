@@ -1,7 +1,7 @@
 package fr.uge.analysis.analyzers;
 
 import fr.uge.analysis.Analyzer;
-import fr.uge.analysis.analyzers.parser.DiagnosticParser;
+import fr.uge.analysis.analyzers.parser.SarifParser;
 import fr.uge.analysis.model.AnalysisResult;
 import fr.uge.analysis.model.AnalysisStatus;
 import fr.uge.sandbox.SandboxRunner;
@@ -18,8 +18,8 @@ import java.util.Objects;
 public class SpotBugsAnalyzer implements Analyzer {
 
     private final SandboxRunner sandboxRunner;
-    private  final DiagnosticParser parser;
-    public SpotBugsAnalyzer(SandboxRunner sandbox, DiagnosticParser parser){
+    private  final SarifParser parser;
+    public SpotBugsAnalyzer(SandboxRunner sandbox, SarifParser parser){
         Objects.requireNonNull(sandbox);
         this.sandboxRunner = sandbox;
         this.parser = parser;

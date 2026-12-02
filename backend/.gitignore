@@ -16,3 +16,11 @@ out/
 .factorypath
 ../.env
 ./data
+data/
+*.duckdb
+*.duckdb.*
+*.log
+target/
+node_modules/
+.idea/
+*.iml
