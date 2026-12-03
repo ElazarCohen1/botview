@@ -44,7 +44,7 @@ public class JUnitAnalyzer implements Analyzer {
     }
     return new AnalysisResult(
             "JUnit",
-            AnalysisStatus.SUCCESS,
+            AnalysisStatus.DONE,
             List.of(),
             null
     );

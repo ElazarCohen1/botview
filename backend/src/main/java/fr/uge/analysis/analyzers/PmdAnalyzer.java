@@ -54,7 +54,7 @@ public class PmdAnalyzer implements Analyzer {
         if (result.exitCode() != 0) {
             return failed(result.stderr());
         }
-    return new AnalysisResult("Pmd", AnalysisStatus.SUCCESS,List.of(),"");
+    return new AnalysisResult("Pmd", AnalysisStatus.DONE,List.of(),"");
     }
 
     private AnalysisResult failed(String message) {

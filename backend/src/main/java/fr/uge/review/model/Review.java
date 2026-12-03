@@ -11,7 +11,7 @@ public record Review(int id, @NotNull String globalComment ,
                      @NotNull  ReviewStatus status,
                      boolean isBlocking,
                      @NotNull LocalDateTime createdAt,
-                     List<Analysis> analysis,
+                     List<Analysis> analyses,
                      int pullRequestId,
                      int repositoryId
                      ) { }

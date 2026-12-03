@@ -57,7 +57,7 @@ public class CheckStyleAnalyzer implements Analyzer {
         }
         return new AnalysisResult(
                 "CheckStyle",
-                AnalysisStatus.SUCCESS,
+                AnalysisStatus.DONE,
                 List.of(),
                 ""
         );

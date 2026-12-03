@@ -29,7 +29,6 @@ public class AnalysisRunner {
 
   private AnalysisResult runAnalysis(Analyzer analyser, Path projectDirectory, int reviewId) throws SQLException {
     var analysisId = analysisQueries.insertAnalysis(analyser.getClass().getName(), reviewId);
-
     AnalysisResult res;
     try{
       res = analyser.run(projectDirectory);
@@ -41,8 +40,7 @@ public class AnalysisRunner {
               e.getMessage()
       );
     }
-    var status = res.status() == AnalysisStatus.SUCCESS ? "DONE" : "FAILED";
-    analysisQueries.updateAnalysis(analysisId, status, res.toString());
+    analysisQueries.updateAnalysis(analysisId, res.status().name(), res.toString());
     return  res;
   }
 

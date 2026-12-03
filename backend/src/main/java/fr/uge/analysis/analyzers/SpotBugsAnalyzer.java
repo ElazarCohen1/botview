@@ -54,7 +54,7 @@ public class SpotBugsAnalyzer implements Analyzer {
         }
         var report = Files.readString(Path.of("../data/spotbugsReport/spotbugsSarif.json"));
         var diagnostics = parser.parseSarif(report);
-        var status = diagnostics.isEmpty() ? AnalysisStatus.SUCCESS:AnalysisStatus.FAILED;
+        var status = diagnostics.isEmpty() ? AnalysisStatus.DONE:AnalysisStatus.FAILED;
         return new AnalysisResult("Spotbugs", status,diagnostics,"");
     }
 

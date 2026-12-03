@@ -46,7 +46,7 @@ public class JacocoAnalyzer implements Analyzer {
         }
         var report = Files.readString(Path.of("../data/jacocoReport/jacoco.xml"));
         var diagnostics = parser.parseXml(report);
-        var status = diagnostics.isEmpty() ? AnalysisStatus.SUCCESS:AnalysisStatus.FAILED;
+        var status = diagnostics.isEmpty() ? AnalysisStatus.DONE:AnalysisStatus.FAILED;
         return new AnalysisResult("Jacoco", status,diagnostics,"");
     }
 

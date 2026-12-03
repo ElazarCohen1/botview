@@ -8,6 +8,7 @@ import fr.uge.database.ReviewQueries;
 import fr.uge.git.GitProviderType;
 import fr.uge.llm.model.LlmIssue;
 import fr.uge.review.model.*;
+import io.micronaut.transaction.annotation.Transactional;
 import jakarta.inject.Singleton;
 
 import java.sql.SQLException;
@@ -41,32 +42,21 @@ public class ReviewService {
           int pullRequestId,
           String globalComment,
           List<ParsedFile> files,
-          List<LlmIssue> issues
+          List<LlmIssue> issues,
+          int reviewId
   ) throws SQLException {
 
     Objects.requireNonNull(globalComment);
     Objects.requireNonNull(files);
     Objects.requireNonNull(issues);
-
-    var reviewId = createReview(pullRequestId, globalComment, issues);
     var fileLineIds = saveFiles(pullRequestId, files);
-    saveIssues(reviewId, issues, fileLineIds);
-  }
-
-  private int createReview(
-          int pullRequestId,
-          String globalComment,
-          List<LlmIssue> issues
-  ) throws SQLException {
     var isBlocking = issues.stream().anyMatch(LlmIssue::blocking);
+    saveIssues(reviewId, issues, fileLineIds);
+    reviewQueries.updateReview(globalComment, ReviewStatus.DONE, isBlocking, reviewId);
 
-    return reviewQueries.insertReview(
-            globalComment,
-            ReviewStatus.DONE,
-            isBlocking,
-            reviewId
-    );
   }
+
+
 
   private Map<String, FileLineIds> saveFiles(
           int pullRequestId,
@@ -166,7 +156,7 @@ public class ReviewService {
             false,
             issue.description()
     );
-  }
+
 
   }
 
