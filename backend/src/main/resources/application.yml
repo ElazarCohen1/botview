@@ -41,6 +41,7 @@ ngrok:
   url: ${NGROK_URL:}
 
 llm:
+  llmGpu: ${LLM_GPU:cpu}
   model-url: https://huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
   model-path: ${LLM_MODEL_PATH:./models/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf}
 
