@@ -44,13 +44,14 @@ Application web de **revue automatique de Pull Requests**. Elle se connecte à u
 
 ## Variables d'environnement
 
-| Variable  | Rôle |
-|---|---|
-| `GITHUB_TOKEN`  | Token d'accès à l'API GitHub |
-| `GITLAB_TOKEN`  | Token GitLab |
-| `BITBUCKET_TOKEN`    | Token Bitbucket |
+| Variable  | Rôle | commentaire| 
+|---|---| ---|
+| `GITHUB_TOKEN`  | Token d'accès à l'API GitHub || 
+| `GITLAB_TOKEN`  | Token GitLab ||
+| `BITBUCKET_TOKEN`    | Token Bitbucket ||
 | `NGROK_AUTHTOKEN` |  | Authentifie l'application auprès de ngrok |
-| `NGROK_URL` | url recu de ngrok| 
+| `NGROK_URL` | url recu de ngrok| |
+| `LLM_GPU` | si on load le llm sur un gpu | `cudan`,`cpu`, `vulkan` | 
 
 Ces variables sont lues dans `backend/src/main/resources/application.yml` (`${GITHUB_TOKEN:}` etc.). Si une variable n'est pas définie, la valeur par défaut est vide. Pour GitHub, l'appel à l'API échouera alors avec une erreur d'authentification.
 
