@@ -1,57 +1,62 @@
 <script lang="ts">
-    import type {LineComment, ReviewFile} from "../../types/Review";
-    import {type DiffLine, parsePatch} from "../../lib/parsePatch";
+    import type {ReviewFile, ReviewLine} from "../../types/Review";
     import CommentBox from "./CommentBox.svelte";
 
     let {file}: { file: ReviewFile } = $props();
 
-    let lines = $derived(file.patch ? parsePatch(file.patch) : []);
+    interface Row {
+        type: "ADDED" | "DELETED";
+        number: number | null;
+        content: string;
+    }
 
-    const matches = (comment: LineComment, line: DiffLine): boolean =>
-        comment.line === (comment.side === "OLD" ? line.oldNumber : line.newNumber);
+    // Une ligne MODIFIED donne deux lignes à l'écran : l'ancienne puis la nouvelle
+    function toRows(line: ReviewLine): Row[] {
+        const before: Row = {type: "DELETED", number: line.lineNumber, content: line.oldValue ?? ""};
+        const after: Row = {type: "ADDED", number: line.lineNumber, content: line.newValue ?? ""};
 
-    // Commentaires dont la ligne n'est pas dans le patch : à ne pas perdre
-    let orphans = $derived(
-        file.comments.filter(c => !lines.some(l => matches(c, l)))
-    );
+        if (line.status === "ADDED") return [after];
+        if (line.status === "DELETED") return [before];
+        // l'ancien numéro d'une ligne modifiée n'est pas stocké
+        return [{...before, number: null}, after];
+    }
+
+    // Vrai si des lignes non stockées séparent celle-ci de la précédente
+    const hasGap = (index: number): boolean =>
+        index > 0 && file.lines[index].lineNumber > file.lines[index - 1].lineNumber + 1;
 </script>
 
 <div class="card">
     <div class="card-header font-monospace small text-break">{file.path}</div>
 
-    {#if file.patch}
-        <div class="overflow-auto">
-            <table class="font-monospace small w-100">
-                <tbody>
-                {#each lines as line, i (i)}
-                    {@const comments = file.comments.filter(c => matches(c, line))}
-                    <tr
-                            class:added={line.type === "ADDED"}
-                            class:deleted={line.type === "DELETED"}
-                            class:hunk={line.type === "HUNK"}
-                            class:problem={comments.length > 0}
-                    >
-                        <td class="number">{line.oldNumber}</td>
-                        <td class="number">{line.newNumber}</td>
-                        <td class="sign">{line.type === "ADDED" ? "+" : line.type === "DELETED" ? "-" : ""}</td>
-                        <td class="code">{line.content}</td>
+    <div class="overflow-auto">
+        <table class="font-monospace small w-100">
+            <tbody>
+            {#each file.lines as line, index (line.id)}
+                {#if hasGap(index)}
+                    <tr class="gap">
+                        <td class="number">⋯</td>
+                        <td colspan="2"></td>
                     </tr>
-                    {#each comments as comment (comment.id)}
-                        <tr>
-                            <td colspan="4"><CommentBox {comment}/></td>
-                        </tr>
-                    {/each}
+                {/if}
+                {#each toRows(line) as row (row.type)}
+                    <tr class:added={row.type === "ADDED"} class:deleted={row.type === "DELETED"}>
+                        <td class="number">{row.number}</td>
+                        <td class="sign">{row.type === "ADDED" ? "+" : "-"}</td>
+                        <td class="code">{row.content}</td>
+                    </tr>
                 {/each}
-                </tbody>
-            </table>
-        </div>
-    {:else}
-        <p class="text-body-secondary m-3">Aperçu indisponible (fichier binaire ou diff trop gros).</p>
-    {/if}
-
-    {#each orphans as comment (comment.id)}
-        <CommentBox {comment} showLine/>
-    {/each}
+                <tr>
+                    <td colspan="3">
+                        {#each line.comments as comment (comment.id)}
+                            <CommentBox {comment}/>
+                        {/each}
+                    </td>
+                </tr>
+            {/each}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <style>
@@ -76,6 +81,5 @@
 
     .added { background: rgba(var(--bs-success-rgb), 0.18); }
     .deleted { background: rgba(var(--bs-danger-rgb), 0.18); }
-    .hunk { background: rgba(var(--bs-primary-rgb), 0.15); }
-    .problem { box-shadow: inset 4px 0 0 var(--bs-warning); }
+    .gap { background: rgba(var(--bs-primary-rgb), 0.15); }
 </style>

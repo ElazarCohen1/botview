@@ -11,30 +11,38 @@ export interface Analysis {
 
 export interface Review {
     id: number;
+    globalComment: string | null;
     status: ReviewStatus;
     isBlocking: boolean;
-    globalComment: string | null;
-    createdAt: string; // ISO 8601 (Instant côté Java)
-    repositoryName: string; // même valeur que dans #/pull-requests?repo=...
-    pullRequestNumber: number;
-    pullRequestTitle: string;
+    createdAt: string;
     analyses: Analysis[];
+    pullRequestId: number;
+    repositoryId:number
 }
 
 
-export type FileStatus = "ADDED" | "MODIFIED" | "DELETED" | "RENAMED";
+export type ChangeStatus = "ADDED" | "MODIFIED" | "DELETED" | "RENAMED";
 
+// COMMENTS_ON
 export interface LineComment {
     id: number;
-    line: number; // numéro de ligne dans le fichier
-    side: "OLD" | "NEW"; // OLD : ligne supprimée, NEW : tout le reste
-    comment: string;
+    message: string;
+    humanFlag: boolean;
+}
+
+// MODIFIED_LINE
+export interface ReviewLine {
+    id: number;
+    lineNumber: number;
+    status: ChangeStatus;
+    oldValue?: string | null;
+    newValue?: string | null;
+    comments: LineComment[];
 }
 
 export interface ReviewFile {
     id: number;
     path: string;
-    status: FileStatus;
-    patch: string | null; // champ "patch" de l'API GitHub
-    comments: LineComment[];
+    status: ChangeStatus;
+    lines: ReviewLine[];
 }

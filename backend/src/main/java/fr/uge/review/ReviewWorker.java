@@ -38,7 +38,7 @@ public class ReviewWorker {
           JSON SCHEMA:
           {
             "global_comment": string,
-            "issues": "issues": [
+            "issues": [
              {
                "file": string,          // path of the file, as given in the diff
                "line": integer,         // line number in the new version of the file

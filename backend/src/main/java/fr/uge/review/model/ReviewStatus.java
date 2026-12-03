@@ -1,4 +1,4 @@
-package fr.uge.review;
+package fr.uge.review.model;
 
 public enum ReviewStatus {
   PENDING,
