@@ -21,6 +21,7 @@ public class JUnitAnalyzer implements Analyzer {
     super();
   }
 
+
   @Override
   public AnalysisResult run(Path projectDirectory) {
     try {
@@ -28,32 +29,25 @@ public class JUnitAnalyzer implements Analyzer {
               projectDirectory,
               List.of("mvn", "test")
       );
-
-      if (result.timeout()) {
-        return failed("JUnit tests timed out");
-      }
-
-      var diagnostics = reportParser.parse(projectDirectory);
-
-      if (result.exitCode() != 0) {
-        return new AnalysisResult(
-                "JUnit",
-                AnalysisStatus.FAILED,
-                diagnostics,
-                "Maven execution failed"
-        );
-      }
-
-      return new AnalysisResult(
-              "JUnit",
-              AnalysisStatus.SUCCESS,
-              diagnostics,
-              null
-      );
-
+      return createResult(result);
     } catch (Exception e) {
       return failed(e.getMessage());
     }
+  }
+
+  private AnalysisResult createResult(CommandResult result) {
+    if (result.timeout()) {
+      return failed("JUnit tests timed out");
+    }
+    if (result.exitCode() != 0) {
+      return failed(result.stdout() + "\n" + result.stderr());
+    }
+    return new AnalysisResult(
+            "JUnit",
+            AnalysisStatus.SUCCESS,
+            List.of(),
+            null
+    );
   }
 
   private AnalysisResult failed(String message) {

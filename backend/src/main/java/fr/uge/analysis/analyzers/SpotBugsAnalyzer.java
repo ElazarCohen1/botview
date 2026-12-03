@@ -26,6 +26,7 @@ public class SpotBugsAnalyzer implements Analyzer {
         super();
     }
 
+
     @Override
     public AnalysisResult run(Path projectDirectory) {
         try {
@@ -65,5 +66,6 @@ public class SpotBugsAnalyzer implements Analyzer {
                 message
         );
     }
+
 
 }

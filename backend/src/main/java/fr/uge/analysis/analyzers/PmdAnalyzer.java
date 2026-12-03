@@ -25,6 +25,7 @@ public class PmdAnalyzer implements Analyzer {
         super();
     }
 
+
     @Override
     public AnalysisResult run(Path projectDirectory) {
         try {

@@ -46,7 +46,8 @@ public class ReviewService {
           int pullRequestId,
           String globalComment,
           List<ParsedFile> files,
-          List<LlmIssue> issues
+          List<LlmIssue> issues,
+          int reviewId
   ) throws SQLException {
 
     Objects.requireNonNull(globalComment);
@@ -55,11 +56,11 @@ public class ReviewService {
 
     var isBlocking = issues.stream().anyMatch(LlmIssue::blocking);
     // insert the review
-    var reviewId = reviewQueries.insertReview(
+    reviewQueries.updateReview(
             globalComment,
             ReviewStatus.DONE,
             isBlocking,
-            pullRequestId
+            reviewId
     );
 
     var lineIds = new HashMap<String, Map<Integer, Integer>>();

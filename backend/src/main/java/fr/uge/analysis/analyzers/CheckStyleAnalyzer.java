@@ -25,6 +25,7 @@ public class CheckStyleAnalyzer implements Analyzer {
         super();
     }
 
+
     @Override
     public AnalysisResult run(Path projectDirectory) {
         try {

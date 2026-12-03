@@ -74,8 +74,8 @@ public class SandboxRunner {
   }
 
   private Process startProcess(
-          Path project, List<String> command, Path output)
-          throws IOException {
+      Path project, List<String> command, Path output)
+      throws IOException {
 
     var builder = new ProcessBuilder(buildCommand(project, command));
     builder.redirectOutput(output.resolve("stdout.txt").toFile());
@@ -85,7 +85,7 @@ public class SandboxRunner {
   }
 
   private List<String> buildCommand(Path project, List<String> command)
-          throws IOException {
+      throws IOException {
 
     var args = new ArrayList<String>();
     args.add(BWRAP);
@@ -102,13 +102,8 @@ public class SandboxRunner {
 
   private void configureIsolation(List<String> args) {
     args.addAll(List.of(
-            "--unshare-user",
-            "--unshare-pid",
-            "--unshare-ipc",
-            "--unshare-uts",
-            "--die-with-parent",
-            "--new-session"
-    ));
+        "--die-with-parent",
+        "--new-session"));
   }
 
   private void configureFilesystem(List<String> args, Path project)
@@ -119,12 +114,10 @@ public class SandboxRunner {
     bindReadOnly(args, "/lib");
     bindReadOnly(args, "/lib64");
     bindReadOnly(args, "/etc");
-    bindReadOnly(args, "/run/systemd/resolve");
 
     configureJdk(args);
     configureTools(args);
     configureMavenCache(args);
-//    configureMavenCache(args);
     configureVirtualFilesystems(args);
     configureWorkspace(args, project);
     configureReports(args);
@@ -146,6 +139,25 @@ public class SandboxRunner {
     args.add("--ro-bind");
     args.add(javaHome.toString());
     args.add(SANDBOX_JAVA_HOME);
+  }
+
+  private void configureReports(List<String> args) throws  IOException{
+    var reportSpotBugs = Path.of("../data/spotbugsReport").toRealPath();
+    var jacocoReport = Path.of("../data/jacocoReport").toRealPath();
+    args.add("--bind");
+    args.add(jacocoReport.toString());
+    args.add(SANDBOX_JACOCO);
+    args.add("--bind");
+    args.add(reportSpotBugs.toString());
+    args.add(SANDBOX_SPOTBUGS);
+  }
+
+  private void configureTools(List<String> args) throws IOException{
+    Objects.requireNonNull(args);
+    var pathTools = Path.of("../backend/tools").toRealPath();
+    args.add("--ro-bind");
+    args.add(pathTools.toString());
+    args.add(SANDBOX_TOOLS);
   }
 
   private void configureMavenCache(List<String> args) throws IOException {

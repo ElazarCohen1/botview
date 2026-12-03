@@ -118,7 +118,6 @@ public class ReviewWorker {
           process(job);
         } catch (Exception e) {
           IO.println("Error processing the review : " + e);
-          return;
         }
       }
     } catch (InterruptedException e) {
@@ -167,8 +166,9 @@ public class ReviewWorker {
     Path dir = null;
     try {
       var prId = insertOrUpdatePr(event);
+      var reviewId = database.getReviewQueries().insertReview("", ReviewStatus.RUNNING, false, prId);
       dir = cloner.clone(git.cloneSpec(event), fileName);
-      var results = analysisRunner.run(dir);
+      var results = analysisRunner.run(dir, reviewId);
       var diff = git.getPullRequestDiff(event.diffUrl());
       var listParsed = DiffParser.parse(diff);
       var response = llm.complete(SYSTEM_PROMPT, generateUserContent(diff, formatStaticAnalysis(results)));
@@ -179,8 +179,10 @@ public class ReviewWorker {
               prId,
               parsedResponse.globalComment(),
               problematicFiles,
-              issues
+              issues,
+              reviewId
       );
+
     } finally {
       if (dir != null) {
         cloner.delete(dir);
