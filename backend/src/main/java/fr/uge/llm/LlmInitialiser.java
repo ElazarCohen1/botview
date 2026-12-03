@@ -8,6 +8,7 @@ import jakarta.inject.Singleton;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.concurrent.locks.Condition;
@@ -23,16 +24,19 @@ public class LlmInitialiser {
   private final ModelDownloader downloader;
   private final String modelPath;
   private final String modelUrl;
+  private final String llmGpu;
   private LlamaModel model;
   private Status status;
-  private Exception initializationError;
+  private Throwable initializationError;
 
   public LlmInitialiser(ModelDownloader downloader,
                         @Value("${llm.model-url}") String modelUrl,
-                        @Value("${llm.model-path}") String modelPath) {
+                        @Value("${llm.model-path}") String modelPath,
+                        @Value("${llm.llm-gpu}") String llmGpu) {
     Objects.requireNonNull(modelPath);
     Objects.requireNonNull(modelUrl);
     Objects.requireNonNull(downloader);
+    Objects.requireNonNull(llmGpu);
 
     var localLock = new ReentrantLock();
     this.condition = localLock.newCondition();
@@ -40,15 +44,28 @@ public class LlmInitialiser {
     this.downloader = downloader;
     this.modelPath = modelPath;
     this.modelUrl = modelUrl;
+    this.llmGpu = llmGpu;
     this.status = Status.NOT_INITIALIZED;
-    super();
   }
 
   private void loadModel() throws IOException, InterruptedException {
     try {
+      var gpuLayers = 0;
+      // if we want to load with a gpu
+      if (!llmGpu.equals("cpu")) {
+        var nativeDir = Path.of("data", "llm", llmGpu).toAbsolutePath();
+        var library = nativeDir.resolve(System.mapLibraryName("jllama"));
+        if (!Files.isRegularFile(library)) {
+          throw new IOException("Bibliothèque LLM introuvable : " + library);
+        }
+        System.setProperty("de.kherud.llama.lib.path", nativeDir.toString());
+        // JNI_OnLoad can initialize LlamaModel, so set the path before loading.
+        System.load(library.toString());
+        gpuLayers = 90;
+      }
       var path = downloader.ensureModel(Path.of(modelPath), URI.create(modelUrl));
       var loadedModel = new LlamaModel(new ModelParameters().setModel(path.toString())
-              .setGpuLayers(99)
+              .setGpuLayers(gpuLayers)
               .setCtxSize(4096)
               .setThreads(4)
               .setThreadsBatch(8));
@@ -64,7 +81,7 @@ public class LlmInitialiser {
       } finally {
         lock.unlock();
       }
-    } catch (IOException | InterruptedException e) {
+    } catch (IOException | InterruptedException | RuntimeException | LinkageError e) {
       lock.lock();
       try {
         if (status != Status.CLOSED) {
