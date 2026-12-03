@@ -19,7 +19,6 @@
             .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     );
 
-    // Relancé si on change de provider, arrêté quand on quitte la page
     $effect(() => {
         const provider = gitProvider.selected ?? undefined;
         reviews = [];
@@ -31,7 +30,7 @@
                 reviews = data;
                 error = "";
                 loading = false;
-                return true; // on continue : de nouvelles reviews peuvent arriver
+                return true;
             },
             (message) => {
                 error = message;

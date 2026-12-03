@@ -8,6 +8,7 @@ import PullRequests from './pages/PullRequests.svelte';
 import Settings from './pages/Settings.svelte';
 import Reviews from "./pages/Reviews.svelte";
 import ReviewDetail from "./pages/ReviewDetail.svelte";
+import PullRequestDetail from "./pages/PullRequestDetail.svelte";
 
 const requireAuth = () => auth.isConnected;
 
@@ -22,5 +23,6 @@ export const routes = {
     '/reviews': guarded(Reviews),
     '/reviews/:id': guarded(ReviewDetail),
     '/settings': guarded(Settings),
+    '/pull-requests/:id': guarded(PullRequestDetail),
     '*': guarded(Dashboard),
 };
