@@ -61,7 +61,6 @@ public class LlmService {
       return model.complete(params);
 
     } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
       throw new RuntimeException(e);
     }
   }

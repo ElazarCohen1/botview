@@ -4,8 +4,8 @@ package fr.uge.analysis.analyzers;
 import fr.uge.analysis.Analyzer;
 import fr.uge.analysis.model.AnalysisResult;
 import fr.uge.analysis.model.AnalysisStatus;
-import fr.uge.analysis.parser.JUnitReportParser;
 import fr.uge.sandbox.SandboxRunner;
+import fr.uge.sandbox.model.CommandResult;
 import jakarta.inject.Singleton;
 
 import java.nio.file.Path;
@@ -13,13 +13,11 @@ import java.util.List;
 
 @Singleton
 public class JUnitAnalyzer implements Analyzer {
-  private final JUnitReportParser reportParser;
 
   private final SandboxRunner sandboxRunner;
 
-  public JUnitAnalyzer(SandboxRunner sandboxRunner, JUnitReportParser reportParser) {
+  public JUnitAnalyzer(SandboxRunner sandboxRunner) {
     this.sandboxRunner = sandboxRunner;
-    this.reportParser = reportParser;
     super();
   }
 
@@ -30,7 +28,7 @@ public class JUnitAnalyzer implements Analyzer {
               projectDirectory,
               List.of("mvn", "test")
       );
-      
+
       if (result.timeout()) {
         return failed("JUnit tests timed out");
       }
@@ -67,6 +65,3 @@ public class JUnitAnalyzer implements Analyzer {
     );
   }
 }
-
-
-
