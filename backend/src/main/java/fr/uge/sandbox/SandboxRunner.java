@@ -20,15 +20,17 @@ public class SandboxRunner {
   private static final Duration DEFAULT_TIMEOUT = Duration.ofMinutes(5);
   private static final String BWRAP = "/usr/bin/bwrap";
   private static final String SANDBOX_JAVA_HOME = "/opt/java";
-
+  private static final String SANDBOX_TOOLS = "/opt/tools";
+  private static  final  String SANDBOX_SPOTBUGS = "/spotbugsReport";
+  private  static  final String SANDBOX_JACOCO = "/workspace/target/site/jacoco";
   public CommandResult run(Path project, List<String> command)
-          throws IOException, InterruptedException {
+      throws IOException, InterruptedException {
     return run(project, command, DEFAULT_TIMEOUT);
   }
 
   public CommandResult run(
-          Path project, List<String> command, Duration timeout)
-          throws IOException, InterruptedException {
+      Path project, List<String> command, Duration timeout)
+      throws IOException, InterruptedException {
 
     Objects.requireNonNull(project);
     Objects.requireNonNull(command);
@@ -44,7 +46,7 @@ public class SandboxRunner {
     var directory = project.toRealPath();
     if (!Files.isDirectory(directory)) {
       throw new IllegalArgumentException(
-              "Project directory does not exist: " + project);
+          "Project directory does not exist: " + project);
     }
 
     var output = Files.createTempDirectory("sandbox-output-");
@@ -56,13 +58,13 @@ public class SandboxRunner {
   }
 
   private CommandResult execute(
-          Path project, List<String> command,
-          Duration timeout, Path output)
-          throws IOException, InterruptedException {
+      Path project, List<String> command,
+      Duration timeout, Path output)
+      throws IOException, InterruptedException {
 
     var process = startProcess(project, command, output);
     boolean finished = process.waitFor(
-            timeout.toMillis(), TimeUnit.MILLISECONDS);
+        timeout.toMillis(), TimeUnit.MILLISECONDS);
 
     if (!finished) {
       killProcessTree(process);
@@ -72,8 +74,8 @@ public class SandboxRunner {
   }
 
   private Process startProcess(
-          Path project, List<String> command, Path output)
-          throws IOException {
+      Path project, List<String> command, Path output)
+      throws IOException {
 
     var builder = new ProcessBuilder(buildCommand(project, command));
     builder.redirectOutput(output.resolve("stdout.txt").toFile());
@@ -83,7 +85,7 @@ public class SandboxRunner {
   }
 
   private List<String> buildCommand(Path project, List<String> command)
-          throws IOException {
+      throws IOException {
 
     var args = new ArrayList<String>();
     args.add(BWRAP);
@@ -100,29 +102,25 @@ public class SandboxRunner {
 
   private void configureIsolation(List<String> args) {
     args.addAll(List.of(
-            "--unshare-user",
-            "--unshare-pid",
-            "--unshare-ipc",
-            "--unshare-uts",
-            "--die-with-parent",
-            "--new-session"
-    ));
+        "--die-with-parent",
+        "--new-session"));
   }
 
   private void configureFilesystem(List<String> args, Path project)
-          throws IOException {
+      throws IOException {
 
     bindReadOnly(args, "/usr");
     bindReadOnly(args, "/bin");
     bindReadOnly(args, "/lib");
     bindReadOnly(args, "/lib64");
     bindReadOnly(args, "/etc");
-    bindReadOnly(args, "/run/systemd/resolve");
 
     configureJdk(args);
-//    configureMavenCache(args);
+    configureTools(args);
+    configureMavenCache(args);
     configureVirtualFilesystems(args);
     configureWorkspace(args, project);
+    configureReports(args);
   }
 
   private void configureJdk(List<String> args) throws IOException {
@@ -131,8 +129,8 @@ public class SandboxRunner {
 
     if (!Files.isExecutable(javac)) {
       throw new IOException(
-              "A JDK is required to run Maven tests. No javac found in: "
-                      + javaHome);
+          "A JDK is required to run Maven tests. No javac found in: "
+              + javaHome);
     }
 
     args.add("--dir");
@@ -143,12 +141,30 @@ public class SandboxRunner {
     args.add(SANDBOX_JAVA_HOME);
   }
 
+  private void configureReports(List<String> args) throws  IOException{
+    var reportSpotBugs = Path.of("../data/spotbugsReport").toRealPath();
+    var jacocoReport = Path.of("../data/jacocoReport").toRealPath();
+    args.add("--bind");
+    args.add(jacocoReport.toString());
+    args.add(SANDBOX_JACOCO);
+    args.add("--bind");
+    args.add(reportSpotBugs.toString());
+    args.add(SANDBOX_SPOTBUGS);
+  }
+
+  private void configureTools(List<String> args) throws IOException{
+    Objects.requireNonNull(args);
+    var pathTools = Path.of("../backend/tools").toRealPath();
+    args.add("--ro-bind");
+    args.add(pathTools.toString());
+    args.add(SANDBOX_TOOLS);
+  }
+
   private void configureMavenCache(List<String> args) throws IOException {
     var hostRepository = Path.of(
-            System.getProperty("user.home"),
-            ".m2",
-            "repository"
-    );
+        System.getProperty("user.home"),
+        ".m2",
+        "repository");
 
     if (!Files.isDirectory(hostRepository)) {
       return;
@@ -166,12 +182,11 @@ public class SandboxRunner {
 
   private void configureVirtualFilesystems(List<String> args) {
     args.addAll(List.of(
-            "--proc", "/proc",
-            "--dev", "/dev",
-            "--tmpfs", "/tmp",
-            "--dir", "/home",
-            "--dir", "/home/sandbox"
-    ));
+        "--proc", "/proc",
+        "--dev", "/dev",
+        "--tmpfs", "/tmp",
+        "--dir", "/home",
+        "--dir", "/home/sandbox"));
   }
 
   private void configureWorkspace(List<String> args, Path project) {
@@ -192,7 +207,7 @@ public class SandboxRunner {
   }
 
   private void addEnvironment(
-          List<String> args, String name, String value) {
+      List<String> args, String name, String value) {
 
     if (value == null || value.isBlank()) {
       return;
@@ -212,8 +227,8 @@ public class SandboxRunner {
   }
 
   private CommandResult buildResult(
-          Process process, boolean finished, Path output)
-          throws IOException {
+      Process process, boolean finished, Path output)
+      throws IOException {
 
     int exitCode = finished ? process.exitValue() : -1;
     var stdout = readOutput(output.resolve("stdout.txt"));
@@ -227,7 +242,7 @@ public class SandboxRunner {
   }
 
   private void killProcessTree(Process process)
-          throws InterruptedException {
+      throws InterruptedException {
 
     var descendants = process.toHandle().descendants().toList();
     descendants.forEach(ProcessHandle::destroyForcibly);
@@ -239,8 +254,8 @@ public class SandboxRunner {
   private void deleteDirectory(Path directory) throws IOException {
     try (var paths = Files.walk(directory)) {
       var reversedPaths = paths
-              .sorted(java.util.Comparator.reverseOrder())
-              .toList();
+          .sorted(java.util.Comparator.reverseOrder())
+          .toList();
 
       for (var path : reversedPaths) {
         Files.deleteIfExists(path);

@@ -4,8 +4,8 @@ package fr.uge.analysis.analyzers;
 import fr.uge.analysis.Analyzer;
 import fr.uge.analysis.model.AnalysisResult;
 import fr.uge.analysis.model.AnalysisStatus;
-import fr.uge.analysis.parser.JUnitReportParser;
 import fr.uge.sandbox.SandboxRunner;
+import fr.uge.sandbox.model.CommandResult;
 import jakarta.inject.Singleton;
 
 import java.nio.file.Path;
@@ -13,15 +13,14 @@ import java.util.List;
 
 @Singleton
 public class JUnitAnalyzer implements Analyzer {
-  private final JUnitReportParser reportParser;
 
   private final SandboxRunner sandboxRunner;
 
-  public JUnitAnalyzer(SandboxRunner sandboxRunner, JUnitReportParser reportParser) {
+  public JUnitAnalyzer(SandboxRunner sandboxRunner) {
     this.sandboxRunner = sandboxRunner;
-    this.reportParser = reportParser;
     super();
   }
+
 
   @Override
   public AnalysisResult run(Path projectDirectory) {
@@ -30,32 +29,25 @@ public class JUnitAnalyzer implements Analyzer {
               projectDirectory,
               List.of("mvn", "test")
       );
-      
-      if (result.timeout()) {
-        return failed("JUnit tests timed out");
-      }
-
-      var diagnostics = reportParser.parse(projectDirectory);
-
-      if (result.exitCode() != 0) {
-        return new AnalysisResult(
-                "JUnit",
-                AnalysisStatus.FAILED,
-                diagnostics,
-                "Maven execution failed"
-        );
-      }
-
-      return new AnalysisResult(
-              "JUnit",
-              AnalysisStatus.SUCCESS,
-              diagnostics,
-              null
-      );
-
+      return createResult(result);
     } catch (Exception e) {
       return failed(e.getMessage());
     }
+  }
+
+  private AnalysisResult createResult(CommandResult result) {
+    if (result.timeout()) {
+      return failed("JUnit tests timed out");
+    }
+    if (result.exitCode() != 0) {
+      return failed(result.stdout() + "\n" + result.stderr());
+    }
+    return new AnalysisResult(
+            "JUnit",
+            AnalysisStatus.DONE,
+            List.of(),
+            null
+    );
   }
 
   private AnalysisResult failed(String message) {
@@ -67,6 +59,3 @@ public class JUnitAnalyzer implements Analyzer {
     );
   }
 }
-
-
-

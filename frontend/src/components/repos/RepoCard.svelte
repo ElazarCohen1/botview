@@ -1,10 +1,6 @@
-<script lang="ts">
-    import type {Repository} from "../../types/Repository";
-    import type {Review} from "../../types/Review";
-    import ReviewStatusBadge from "../review/ReviewStatusBadge.svelte";
-
-    // `reviews` : celles de ce dépôt, la plus récente en premier
-    let {repo, reviews = []}: { repo: Repository; reviews?: Review[] } = $props();
+<script>
+    export let repo;
+    $: webhookColor = repo.webhook === 'actif' ? 'success' : 'danger';
 </script>
 
 <div class="card h-100">

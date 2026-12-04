@@ -268,5 +268,20 @@ public class ReviewQueries {
 
 
   }
+
+  public void updateReview(String globalComment, ReviewStatus status, boolean isBlocking, int prId) throws SQLException{
+    Objects.requireNonNull(globalComment);
+    Objects.requireNonNull(status);
+    try (var conn = dataSource.getConnection()) {
+      var stmt = conn.prepareStatement("""
+        UPDATE REVIEW SET global_comment = ?, status = ?, is_blocking = ? WHERE id = ?
+        """);
+      stmt.setString(1, globalComment);
+      stmt.setString(2, status.name());
+      stmt.setBoolean(3, isBlocking);
+      stmt.setInt(4, prId);
+      stmt.executeUpdate();
+    }
+  }
 }
 
