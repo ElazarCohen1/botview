@@ -25,9 +25,9 @@ public class JUnitAnalyzer implements Analyzer {
   @Override
   public AnalysisResult run(Path projectDirectory) {
     try {
-      var result = sandboxRunner.run(
+      var result = sandboxRunner.runMaven(
               projectDirectory,
-              List.of("mvn", "test")
+              List.of("test")
       );
       return createResult(result);
     } catch (Exception e) {

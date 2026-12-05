@@ -9,9 +9,12 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.regex.Pattern;
 
 @Singleton
 public class AnalysisRunner {
+
+  private static final Pattern TERMINAL_ESCAPE = Pattern.compile("\033\\[[0-?]*[ -/]*[@-~]");
   private final List<Analyzer> analysers;
   private final AnalysisQueries analysisQueries;
   public AnalysisRunner(List<Analyzer> analyzers, AnalysisQueries analysisQueries) {
@@ -40,8 +43,27 @@ public class AnalysisRunner {
               e.getMessage()
       );
     }
-    analysisQueries.updateAnalysis(analysisId, res.status().name(), res.toString());
+    analysisQueries.updateAnalysis(analysisId, res.status().name(), formatResult(res));
     return  res;
+  }
+
+  private static String formatResult(AnalysisResult result) {
+    var lines = new StringBuilder();
+    for (var diagnostic : result.diagnostics()) {
+      lines.append(diagnostic.severity()).append(" ");
+      if (!diagnostic.file().isBlank()) {
+        lines.append(diagnostic.file());
+        if (diagnostic.line() > 0) {
+          lines.append(":").append(diagnostic.line());
+        }
+        lines.append(" — ");
+      }
+      lines.append(diagnostic.message()).append("\n");
+    }
+    if (result.errorMessage() != null) {
+      lines.append(result.errorMessage());
+    }
+    return TERMINAL_ESCAPE.matcher(lines).replaceAll("").strip();
   }
 
   public List<AnalysisResult> run(Path projectDirectory, int reviewID) {

@@ -31,7 +31,7 @@ public class PmdAnalyzer implements Analyzer {
         try {
             var result = sandboxRunner.run(
                     projectDirectory,
-                    List.of("/opt/tools/pmd-bin-7.29.0/bin/pmd","check", "-f","sarif", "-R", "rulesets/java/quickstart.xml","-d", ".")
+                    List.of("/bin/sh", "/opt/tools/pmd-bin-7.29.0/bin/pmd","check", "-f","sarif", "-R", "rulesets/java/quickstart.xml","-d", ".")
             );
             return createResult(result);
         } catch (Exception e) {

@@ -31,7 +31,9 @@ public class CheckStyleAnalyzer implements Analyzer {
         try {
             var result = sandboxRunner.run(
                     projectDirectory,
-                    List.of("java","-jar", "/opt/tools/checkstyle-14.4.0-all.jar", "-c", "/google_checks.xml","-f","sarif", ".")
+                    List.of("java", "-jar", "/opt/tools/checkstyle-14.4.0-all.jar",
+                            "-c", "/google_checks.xml", "-f", "sarif",
+                            "-x", "(^|/)(\\.metadata|\\.git|target)(/|$)", ".")
             );
             return createResult(result);
         } catch (Exception e) {

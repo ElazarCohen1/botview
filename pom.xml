@@ -26,6 +26,7 @@
         <micronaut.runtime>netty</micronaut.runtime>
 
         <exec.mainClass>fr.uge.Application</exec.mainClass>
+        <db.path>${project.basedir}/data/botview.duckdb</db.path>
     </properties>
 
     <dependencies>
@@ -237,6 +238,8 @@
 
                 <configuration>
                     <configFile>${project.basedir}/backend/aot-jar.properties</configFile>
+                    <!-- mn:run starts the application from the build directory. -->
+                    <jvmArguments>"-Ddb.default-path=${db.path}" "-Dbotview.tools.dir=${project.basedir}/backend/tools" ${mn.jvmArgs}</jvmArguments>
 
                     <configurationValidation>
                         <enabled>false</enabled>

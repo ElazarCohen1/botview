@@ -84,26 +84,26 @@ Pour désactiver ngrok (par exemple pour travailler sans webhook), mettre `ngrok
 
 ## Lancer le projet
 
-Le frontend est déjà compilé dans `backend/src/main/resources/public` et il est servi directement par le backend. **Node.js n'est donc pas nécessaire pour utiliser l'application** : il suffit de lancer le backend. L'application est ensuite disponible sur http://localhost:8080.
+Lance les commandes Maven depuis la racine du projet, qui contient `pom.xml`. Maven compile le frontend, puis Micronaut le sert sur http://localhost:8080. Tu peux utiliser le Node.js installé par Maven.
 
 Pense à définir les [variables d'environnement](#variables-denvironnement) avant de lancer.
 
 ### Option 1 : lancer le jar
 
 ```bash
-cd backend
-mvn package                       # génère le jar dans backend/target/
+mvn package                       # génère le jar dans target/
 java -jar target/<nom-du-jar>.jar
 ```
 
-Le dossier `data/` (base DuckDB) est créé à côté du jar. Le modèle LLM est téléchargé dans `./models/` par rapport au dossier depuis lequel on lance la commande (modifiable avec `LLM_MODEL_PATH`).
+Le JAR utilise par défaut `data/botview.duckdb` dans le dossier depuis lequel tu lances la commande. Le modèle LLM est téléchargé dans `./models/` par rapport au dossier depuis lequel on lance la commande (modifiable avec `LLM_MODEL_PATH`).
 
 ### Option 2 : lancer directement le backend avec Maven
 
 ```bash
-cd backend
 mvn mn:run
 ```
+
+Ce lancement utilise par défaut `data/botview.duckdb` à la racine du projet. Pour choisir une autre base, lance `mvn mn:run -Ddb.path=/chemin/vers/botview.duckdb`.
 
 ### Premier démarrage
 

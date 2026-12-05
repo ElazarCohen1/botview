@@ -53,7 +53,7 @@ public class LlmInitialiser {
       var gpuLayers = 0;
       // if we want to load with a gpu
       if (!llmGpu.equals("cpu")) {
-        var nativeDir = Path.of("data", "llm", llmGpu).toAbsolutePath();
+        var nativeDir = Path.of("../data", "llm", llmGpu).toAbsolutePath();
         var library = nativeDir.resolve(System.mapLibraryName("jllama"));
         if (!Files.isRegularFile(library)) {
           throw new IOException("Bibliothèque LLM introuvable : " + library);

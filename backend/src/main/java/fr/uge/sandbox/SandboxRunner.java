@@ -21,8 +21,17 @@ public class SandboxRunner {
   private static final String BWRAP = "/usr/bin/bwrap";
   private static final String SANDBOX_JAVA_HOME = "/opt/java";
   private static final String SANDBOX_TOOLS = "/opt/tools";
+  private static final String SANDBOX_MAVEN_REPOSITORY = "/home/sandbox/.m2/repository";
   private static  final  String SANDBOX_SPOTBUGS = "/spotbugsReport";
   private  static  final String SANDBOX_JACOCO = "/workspace/target/site/jacoco";
+  // Maven analyzers share the same project build directory.
+  public synchronized CommandResult runMaven(Path project, List<String> goals)
+      throws IOException, InterruptedException {
+    var command = new ArrayList<>(List.of("mvn", "--offline", "--batch-mode", "-Dstyle.color=never"));
+    command.addAll(goals);
+    return run(project, command);
+  }
+
   public CommandResult run(Path project, List<String> command)
       throws IOException, InterruptedException {
     return run(project, command, DEFAULT_TIMEOUT);
@@ -142,8 +151,8 @@ public class SandboxRunner {
   }
 
   private void configureReports(List<String> args) throws  IOException{
-    var reportSpotBugs = Path.of("../data/spotbugsReport").toRealPath();
-    var jacocoReport = Path.of("../data/jacocoReport").toRealPath();
+    var reportSpotBugs = Files.createDirectories(Path.of("data/spotbugsReport")).toRealPath();
+    var jacocoReport = Files.createDirectories(Path.of("data/jacocoReport")).toRealPath();
     args.add("--bind");
     args.add(jacocoReport.toString());
     args.add(SANDBOX_JACOCO);
@@ -154,7 +163,9 @@ public class SandboxRunner {
 
   private void configureTools(List<String> args) throws IOException{
     Objects.requireNonNull(args);
-    var pathTools = Path.of("../backend/tools").toRealPath();
+    var defaultTools = Files.isDirectory(Path.of("backend/tools"))
+        ? "backend/tools" : "../backend/tools";
+    var pathTools = Path.of(System.getProperty("botview.tools.dir", defaultTools)).toRealPath();
     args.add("--ro-bind");
     args.add(pathTools.toString());
     args.add(SANDBOX_TOOLS);
@@ -177,7 +188,7 @@ public class SandboxRunner {
 
     args.add("--ro-bind");
     args.add(repository.toString());
-    args.add("/home/sandbox/.m2/repository");
+    args.add(SANDBOX_MAVEN_REPOSITORY);
   }
 
   private void configureVirtualFilesystems(List<String> args) {
@@ -203,6 +214,7 @@ public class SandboxRunner {
 
     addEnvironment(args, "HOME", "/home/sandbox");
     addEnvironment(args, "JAVA_HOME", SANDBOX_JAVA_HOME);
+    addEnvironment(args, "MAVEN_OPTS", "-Dmaven.repo.local=" + SANDBOX_MAVEN_REPOSITORY);
     addEnvironment(args, "PATH", SANDBOX_JAVA_HOME + "/bin:/usr/bin:/bin");
   }
 

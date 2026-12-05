@@ -30,10 +30,9 @@ public class SpotBugsAnalyzer implements Analyzer {
     @Override
     public AnalysisResult run(Path projectDirectory) {
         try {
-            var result = sandboxRunner.run(
+            var result = sandboxRunner.runMaven(
                     projectDirectory,
-                    List.of("mvn",
-                            "compile",
+                    List.of("compile",
                             "com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs",
                             "-Dspotbugs.sarifOutput=true",
                             "-Dspotbugs.sarifOutputDirectory=/spotbugsReport"
@@ -52,7 +51,7 @@ public class SpotBugsAnalyzer implements Analyzer {
         if (result.exitCode() != 0) {
             return failed(result.stdout() + "\n" + result.stderr());
         }
-        var report = Files.readString(Path.of("../data/spotbugsReport/spotbugsSarif.json"));
+        var report = Files.readString(Path.of("data/spotbugsReport/spotbugsSarif.json"));
         var diagnostics = parser.parseSarif(report);
         var status = diagnostics.isEmpty() ? AnalysisStatus.DONE:AnalysisStatus.FAILED;
         return new AnalysisResult("Spotbugs", status,diagnostics,"");

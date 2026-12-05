@@ -27,6 +27,8 @@ import java.util.stream.Collectors;
 @Singleton
 public class ReviewWorker {
 
+  private static final System.Logger LOGGER = System.getLogger(ReviewWorker.class.getName());
+
   private static final String SYSTEM_PROMPT = """
           You are a JSON API. You output a single raw JSON object and nothing else.
           
@@ -117,8 +119,11 @@ public class ReviewWorker {
         var job = queue.take();
         try {
           process(job);
+        } catch (InterruptedException e) {
+          throw e;
         } catch (Exception e) {
-          IO.println("Error processing the review : " + e);
+          LOGGER.log(System.Logger.Level.ERROR,
+                  "Error processing the review for " + job.repo() + " #" + job.prNumber(), e);
         }
       }
     } catch (InterruptedException e) {
@@ -164,10 +169,11 @@ public class ReviewWorker {
   private void process(GitWebhookDto event) throws Exception {
     var git = factory.getProvider(event.provider());
     var fileName = event.repo().replace('/', '_') + "-" + event.prNumber() + "-" + event.headSha().substring(0, 7);
+    var reviewQueries = database.getReviewQueries();
+    var prId = insertOrUpdatePr(event);
+    var reviewId = reviewQueries.insertReview("", ReviewStatus.RUNNING, false, prId);
     Path dir = null;
     try {
-      var prId = insertOrUpdatePr(event);
-      var reviewId = database.getReviewQueries().insertReview("", ReviewStatus.RUNNING, false, prId);
       dir = cloner.clone(git.cloneSpec(event), fileName);
       var results = analysisRunner.run(dir, reviewId);
       var diff = git.getPullRequestDiff(event.diffUrl());
@@ -183,10 +189,21 @@ public class ReviewWorker {
               issues,
               reviewId
       );
-
+    } catch (Exception e) {
+      try {
+        reviewQueries.updateReview(
+                "La review a échoué. Les détails sont disponibles dans les logs du backend.",
+                ReviewStatus.FAILED, false, reviewId);
+      } catch (Exception updateError) {
+        e.addSuppressed(updateError);
+      }
+      throw e;
     } finally {
-      if (dir != null) {
+      try {
         cloner.delete(dir);
+      } catch (Exception cleanupError) {
+        LOGGER.log(System.Logger.Level.WARNING,
+                "Error removing the workspace for review #" + reviewId, cleanupError);
       }
     }
   }

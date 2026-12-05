@@ -13,10 +13,20 @@
                 <ReviewStatusBadge status={analysis.status}/>
             </div>
             {#if analysis.result}
-                <pre class="small mt-2 mb-0 text-wrap">{analysis.result}</pre>
+                <details class="small mt-2">
+                    <summary>Voir le résultat</summary>
+                    <pre class="mt-2 mb-0">{analysis.result}</pre>
+                </details>
             {/if}
         </li>
     {:else}
         <li class="list-group-item text-body-secondary">Aucune analyse lancée pour l'instant.</li>
     {/each}
 </ul>
+
+<style>
+    pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+</style>

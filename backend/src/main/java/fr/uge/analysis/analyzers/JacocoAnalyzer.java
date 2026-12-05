@@ -27,9 +27,13 @@ public class JacocoAnalyzer implements Analyzer {
     @Override
     public AnalysisResult run(Path projectDirectory) {
         try {
-            var result = sandboxRunner.run(
+            var result = sandboxRunner.runMaven(
                     projectDirectory,
-                    List.of( "mvn" ,"org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent", "test", "org.jacoco:jacoco-maven-plugin:0.8.16:report")
+                    List.of(
+                            "org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent",
+                            "test",
+                            "org.jacoco:jacoco-maven-plugin:0.8.16:report"
+                    )
             );
             return createResult(result);
         } catch (Exception e) {
@@ -44,7 +48,7 @@ public class JacocoAnalyzer implements Analyzer {
         if (result.exitCode() != 0) {
             return failed(result.stdout() + "\n" + result.stderr());
         }
-        var report = Files.readString(Path.of("../data/jacocoReport/jacoco.xml"));
+        var report = Files.readString(Path.of("data/jacocoReport/jacoco.xml"));
         var diagnostics = parser.parseXml(report);
         var status = diagnostics.isEmpty() ? AnalysisStatus.DONE:AnalysisStatus.FAILED;
         return new AnalysisResult("Jacoco", status,diagnostics,"");
